@@ -266,7 +266,7 @@ function pa_action_upload( $folder_id ) {
  * @param int                 $folder_id Folder ID.
  * @return int|WP_Error Attachment ID.
  */
-function pa_upload_single_file( $file, $folder_id ) {
+function pa_upload_single_file( $file, $folder_id, $key = '' ) {
 	if ( function_exists( 'set_time_limit' ) ) {
 		set_time_limit( 120 );
 	}
@@ -313,7 +313,36 @@ function pa_upload_single_file( $file, $folder_id ) {
 		)
 	);
 	update_post_meta( (int) $attachment_id, '_pa_folder_id', (int) $folder_id );
+	if ( '' !== $key ) {
+		update_post_meta( (int) $attachment_id, '_pa_upload_key', $key );
+	}
 	return (int) $attachment_id;
+}
+
+/**
+ * A photo already stored in this folder from an earlier attempt.
+ *
+ * @param int    $folder_id Folder ID.
+ * @param string $filename  Original file name.
+ * @param int    $bytes     File size in bytes.
+ * @param string $key       Client key for this exact file.
+ */
+function pa_find_uploaded_photo( $folder_id, $filename, $bytes, $key ) {
+	$title = pa_clean_text( pathinfo( $filename, PATHINFO_FILENAME ), 200 );
+	foreach ( pa_photos_for_folders( array( $folder_id ) ) as $photo ) {
+		$stored_key = (string) get_post_meta( $photo->ID, '_pa_upload_key', true );
+		if ( '' !== $key && $stored_key === $key ) {
+			return (int) $photo->ID;
+		}
+		if ( '' === $title || $photo->post_title !== $title ) {
+			continue;
+		}
+		$path = get_attached_file( $photo->ID );
+		if ( $path && is_file( $path ) && (int) filesize( $path ) === (int) $bytes ) {
+			return (int) $photo->ID;
+		}
+	}
+	return 0;
 }
 
 /**
@@ -333,7 +362,24 @@ function pa_ajax_upload_one() {
 		wp_send_json_error( array( 'message' => 'Choose an image.' ), 400 );
 	}
 
-	$result = pa_upload_single_file( $_FILES['photo'], $folder_id );
+	$file = $_FILES['photo'];
+	$key  = isset( $_POST['upload_key'] ) ? sanitize_text_field( wp_unslash( $_POST['upload_key'] ) ) : '';
+	if ( function_exists( 'mb_substr' ) ) {
+		$key = mb_substr( $key, 0, 190 );
+	} else {
+		$key = substr( $key, 0, 190 );
+	}
+	$existing = pa_find_uploaded_photo( $folder_id, (string) $file['name'], (int) $file['size'], $key );
+	if ( $existing ) {
+		wp_send_json_success(
+			array(
+				'id'      => $existing,
+				'already' => true,
+			)
+		);
+	}
+
+	$result = pa_upload_single_file( $file, $folder_id, $key );
 	if ( is_wp_error( $result ) ) {
 		wp_send_json_error( array( 'message' => $result->get_error_message() ) );
 	}
@@ -618,7 +664,7 @@ function pa_render_folder( $folder, $flat, $photos ) {
 	echo '<input type="hidden" name="pa_action" value="upload">';
 	echo '<input type="hidden" name="folder_id" value="' . (int) $folder_id . '">';
 	echo '<h3>Upload photos</h3>';
-	echo '<p>Select the whole set. The photos are sent one by one, so a large folder still goes through.</p>';
+	echo '<p>Select the whole set. Each photo is sent on its own, and the next one starts only after this one is saved. Selecting the same photos again does not create copies.</p>';
 	echo '<input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>';
 	echo '<p><button class="button button-primary" type="submit">Upload</button></p>';
 	echo '<p id="pa-upload-status" class="pa-upload-status" hidden></p>';

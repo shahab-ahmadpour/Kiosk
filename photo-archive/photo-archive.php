@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Photo Archive
  * Description: Folder tree for photos. Visitors can browse. A Gallery Manager can create folders, upload photos, and delete them.
- * Version: 1.0.4
+ * Version: 1.0.5
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Shahab
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PA_VERSION', '1.0.4' );
+define( 'PA_VERSION', '1.0.5' );
 define( 'PA_FILE', __FILE__ );
 define( 'PA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PA_URL', plugin_dir_url( __FILE__ ) );
