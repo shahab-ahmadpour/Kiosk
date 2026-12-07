@@ -108,12 +108,31 @@ function pa_shortcode() {
 }
 
 /**
+ * Heading shown on the public gallery.
+ */
+function pa_gallery_title() {
+	$title = pa_clean_text( (string) get_option( 'pa_gallery_title', '' ), 120 );
+	return '' === $title ? 'آرشیو تصاویر' : $title;
+}
+
+/**
+ * Line under the gallery heading. An empty saved value stays empty.
+ */
+function pa_gallery_subtitle() {
+	$stored = get_option( 'pa_gallery_subtitle', null );
+	if ( null === $stored || false === $stored ) {
+		return 'برای دیدن عکس‌ها، پوشه‌ها را از سمت راست انتخاب کن.';
+	}
+	return pa_clean_text( (string) $stored, 240 );
+}
+
+/**
  * Gallery markup. The script reads the JSON block and draws the tree.
  */
 function pa_gallery_html() {
 	$data = array(
-		'title'    => 'آرشیو تصاویر',
-		'subtitle' => 'برای دیدن عکس‌ها، پوشه‌ها را از سمت راست انتخاب کن.',
+		'title'    => pa_gallery_title(),
+		'subtitle' => pa_gallery_subtitle(),
 		'folders'  => pa_folder_tree(),
 	);
 	$json = wp_json_encode(
@@ -131,8 +150,8 @@ function pa_gallery_html() {
 			<div class="pa-wrap pa-head">
 				<div class="pa-logo" aria-hidden="true">▤</div>
 				<div>
-					<h1 id="pa-site-title">آرشیو تصاویر</h1>
-					<p class="pa-sub" id="pa-site-subtitle"></p>
+					<h1 id="pa-site-title"><?php echo esc_html( pa_gallery_title() ); ?></h1>
+					<p class="pa-sub" id="pa-site-subtitle"><?php echo esc_html( pa_gallery_subtitle() ); ?></p>
 				</div>
 			</div>
 		</header>

@@ -140,6 +140,9 @@ function pa_handle_post() {
 		case 'delete_photo':
 			pa_action_delete_photo( $folder_id );
 			break;
+		case 'save_text':
+			pa_action_save_text( $folder_id );
+			break;
 		default:
 			pa_redirect( $folder_id, array( 'pa_notice' => 'missing' ) );
 	}
@@ -274,6 +277,22 @@ function pa_action_upload( $folder_id ) {
 }
 
 /**
+ * Save the public gallery heading and the line under it.
+ *
+ * @param int $folder_id Open folder, so the screen stays put.
+ */
+function pa_action_save_text( $folder_id ) {
+	$title = isset( $_POST['gallery_title'] ) ? pa_clean_text( wp_unslash( $_POST['gallery_title'] ), 120 ) : '';
+	if ( '' === $title ) {
+		pa_redirect( $folder_id, array( 'pa_notice' => 'empty-name' ) );
+	}
+	$subtitle = isset( $_POST['gallery_subtitle'] ) ? pa_clean_text( wp_unslash( $_POST['gallery_subtitle'] ), 240 ) : '';
+	update_option( 'pa_gallery_title', $title );
+	update_option( 'pa_gallery_subtitle', $subtitle );
+	pa_redirect( $folder_id, array( 'pa_notice' => 'text-saved' ) );
+}
+
+/**
  * Save the title of one gallery photo.
  *
  * @param int $folder_id Open folder.
@@ -383,6 +402,7 @@ function pa_render_admin() {
 	echo '<div class="pa-admin-layout">';
 	pa_render_tree( $flat, $folder_id );
 	echo '<div class="pa-admin-main">';
+	pa_render_text_form( $folder_id );
 	if ( ! $folder ) {
 		pa_render_intro();
 	} else {
@@ -408,6 +428,7 @@ function pa_admin_notice() {
 		'deleted'       => 'Folder deleted.',
 		'photo-saved'   => 'Photo title saved.',
 		'photo-deleted' => 'Photo deleted.',
+		'text-saved'    => 'Gallery text saved.',
 	);
 	$errors  = array(
 		'empty-name'    => 'Enter a name.',
@@ -549,6 +570,23 @@ function pa_render_folder( $folder, $flat, $photos ) {
 		echo '</article>';
 	}
 	echo '</div>';
+}
+
+/**
+ * Fields for the public heading.
+ *
+ * @param int $folder_id Open folder.
+ */
+function pa_render_text_form( $folder_id ) {
+	echo '<form method="post" action="' . esc_url( pa_admin_url( $folder_id ) ) . '" class="pa-box">';
+	wp_nonce_field( 'pa_manage' );
+	echo '<input type="hidden" name="pa_action" value="save_text">';
+	echo '<input type="hidden" name="folder_id" value="' . (int) $folder_id . '">';
+	echo '<h2>Gallery text</h2>';
+	echo '<label>Title <input type="text" name="gallery_title" value="' . esc_attr( pa_gallery_title() ) . '" maxlength="120" required></label>';
+	echo '<label>Subtitle <input type="text" name="gallery_subtitle" value="' . esc_attr( pa_gallery_subtitle() ) . '" maxlength="240"></label>';
+	echo '<p><button class="button button-primary" type="submit">Save text</button></p>';
+	echo '</form>';
 }
 
 /**
