@@ -340,7 +340,7 @@ function pa_folder_tree() {
 		if ( ! $full ) {
 			continue;
 		}
-		$thumb = wp_get_attachment_image_url( (int) $photo->ID, 'medium_large' );
+		$thumb = wp_get_attachment_image_url( (int) $photo->ID, 'medium' );
 		$file  = wp_get_attachment_url( (int) $photo->ID );
 		$path  = get_attached_file( (int) $photo->ID );
 
