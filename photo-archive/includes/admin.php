@@ -13,6 +13,7 @@ add_action( 'admin_menu', 'pa_admin_menu' );
 add_action( 'admin_init', 'pa_handle_post', 1 );
 add_action( 'admin_init', 'pa_limit_manager', 2 );
 add_action( 'admin_enqueue_scripts', 'pa_admin_assets' );
+add_action( 'wp_ajax_pa_upload_one', 'pa_ajax_upload_one' );
 add_action( 'admin_notices', 'pa_activation_notice' );
 
 /**
@@ -89,6 +90,16 @@ function pa_admin_assets( $hook ) {
 		return;
 	}
 	wp_enqueue_style( 'photo-archive-admin', PA_URL . 'assets/admin.css', array(), PA_VERSION );
+	wp_enqueue_script( 'photo-archive-admin', PA_URL . 'assets/admin.js', array(), PA_VERSION, true );
+	wp_localize_script(
+		'photo-archive-admin',
+		'PA_UPLOAD',
+		array(
+			'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+			'nonce'    => wp_create_nonce( 'pa_manage' ),
+			'maxBytes' => pa_upload_max_bytes(),
+		)
+	);
 }
 
 /**
@@ -226,39 +237,11 @@ function pa_action_upload( $folder_id ) {
 	$uploaded = 0;
 	$skipped  = 0;
 	foreach ( $files as $file ) {
-		if ( UPLOAD_ERR_OK !== (int) $file['error'] ) {
+		$result = pa_upload_single_file( $file, $folder_id );
+		if ( is_wp_error( $result ) ) {
 			++$skipped;
 			continue;
 		}
-
-		$checked = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'] );
-		$mime    = isset( $checked['type'] ) ? (string) $checked['type'] : '';
-		if ( 0 !== strpos( $mime, 'image/' ) || 'image/svg+xml' === $mime ) {
-			++$skipped;
-			continue;
-		}
-
-		$_FILES['pa_single'] = $file;
-		$attachment_id       = media_handle_upload( 'pa_single', 0 );
-		if ( is_wp_error( $attachment_id ) || ! wp_attachment_is_image( $attachment_id ) ) {
-			if ( ! is_wp_error( $attachment_id ) ) {
-				wp_delete_attachment( (int) $attachment_id, true );
-			}
-			++$skipped;
-			continue;
-		}
-
-		$title = pa_clean_text( pathinfo( $file['name'], PATHINFO_FILENAME ), 200 );
-		if ( '' === $title ) {
-			$title = 'Photo';
-		}
-		wp_update_post(
-			array(
-				'ID'         => (int) $attachment_id,
-				'post_title' => $title,
-			)
-		);
-		update_post_meta( (int) $attachment_id, '_pa_folder_id', $folder_id );
 		++$uploaded;
 	}
 
@@ -274,6 +257,98 @@ function pa_action_upload( $folder_id ) {
 			'pa_skipped' => $skipped,
 		)
 	);
+}
+
+/**
+ * Store one uploaded image in a folder.
+ *
+ * @param array<string,mixed> $file      One entry from $_FILES.
+ * @param int                 $folder_id Folder ID.
+ * @return int|WP_Error Attachment ID.
+ */
+function pa_upload_single_file( $file, $folder_id ) {
+	if ( UPLOAD_ERR_OK !== (int) $file['error'] ) {
+		return new WP_Error( 'upload', 'This photo is larger than the server allows, or the upload was interrupted.' );
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+
+	$checked = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'] );
+	$mime    = isset( $checked['type'] ) ? (string) $checked['type'] : '';
+	if ( 0 !== strpos( $mime, 'image/' ) || 'image/svg+xml' === $mime ) {
+		return new WP_Error( 'type', 'Use a JPG, PNG, WEBP, or GIF file.' );
+	}
+
+	$_FILES['pa_single'] = $file;
+	$attachment_id       = media_handle_upload( 'pa_single', 0 );
+	if ( is_wp_error( $attachment_id ) ) {
+		return $attachment_id;
+	}
+	if ( ! wp_attachment_is_image( $attachment_id ) ) {
+		wp_delete_attachment( (int) $attachment_id, true );
+		return new WP_Error( 'type', 'Use a JPG, PNG, WEBP, or GIF file.' );
+	}
+
+	$title = pa_clean_text( pathinfo( $file['name'], PATHINFO_FILENAME ), 200 );
+	if ( '' === $title ) {
+		$title = 'Photo';
+	}
+	wp_update_post(
+		array(
+			'ID'         => (int) $attachment_id,
+			'post_title' => $title,
+		)
+	);
+	update_post_meta( (int) $attachment_id, '_pa_folder_id', (int) $folder_id );
+	return (int) $attachment_id;
+}
+
+/**
+ * Accept one photo from the batch uploader.
+ */
+function pa_ajax_upload_one() {
+	check_ajax_referer( 'pa_manage' );
+	if ( ! current_user_can( 'manage_photo_archive' ) || ! current_user_can( 'upload_files' ) ) {
+		wp_send_json_error( array( 'message' => 'You cannot upload files.' ), 403 );
+	}
+
+	$folder_id = isset( $_POST['folder_id'] ) ? absint( $_POST['folder_id'] ) : 0;
+	if ( ! pa_get_folder( $folder_id ) ) {
+		wp_send_json_error( array( 'message' => 'That folder was not found.' ), 404 );
+	}
+	if ( empty( $_FILES['photo'] ) || ! is_array( $_FILES['photo'] ) ) {
+		wp_send_json_error( array( 'message' => 'Choose an image.' ), 400 );
+	}
+
+	$result = pa_upload_single_file( $_FILES['photo'], $folder_id );
+	if ( is_wp_error( $result ) ) {
+		wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+	}
+	wp_send_json_success( array( 'id' => $result ) );
+}
+
+/**
+ * Maximum size of one photo, in bytes. Zero means the limit could not be read.
+ */
+function pa_upload_max_bytes() {
+	$raw = trim( (string) ini_get( 'upload_max_filesize' ) );
+	if ( '' === $raw ) {
+		return 0;
+	}
+	$unit   = strtolower( substr( $raw, -1 ) );
+	$number = (float) $raw;
+	if ( 'g' === $unit ) {
+		return (int) round( $number * 1024 * 1024 * 1024 );
+	}
+	if ( 'm' === $unit ) {
+		return (int) round( $number * 1024 * 1024 );
+	}
+	if ( 'k' === $unit ) {
+		return (int) round( $number * 1024 );
+	}
+	return (int) round( $number );
 }
 
 /**
@@ -527,13 +602,15 @@ function pa_render_folder( $folder, $flat, $photos ) {
 	pa_render_delete_form( $folder_id );
 	echo '</div>';
 
-	echo '<form method="post" action="' . esc_url( pa_admin_url( $folder_id ) ) . '" enctype="multipart/form-data" class="pa-box">';
+	echo '<form id="pa-upload-form" method="post" action="' . esc_url( pa_admin_url( $folder_id ) ) . '" enctype="multipart/form-data" class="pa-box">';
 	wp_nonce_field( 'pa_manage' );
 	echo '<input type="hidden" name="pa_action" value="upload">';
 	echo '<input type="hidden" name="folder_id" value="' . (int) $folder_id . '">';
 	echo '<h3>Upload photos</h3>';
+	echo '<p>Select the whole set. The photos are sent one by one, so a large folder still goes through.</p>';
 	echo '<input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>';
 	echo '<p><button class="button button-primary" type="submit">Upload</button></p>';
+	echo '<p id="pa-upload-status" class="pa-upload-status" hidden></p>';
 	echo '</form>';
 
 	echo '<h3>Photos in this folder</h3>';

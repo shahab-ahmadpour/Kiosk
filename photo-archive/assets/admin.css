@@ -98,6 +98,10 @@
 	margin-top: 3px;
 }
 
+.pa-upload-status {
+	font-weight: 600;
+}
+
 .pa-photo-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
