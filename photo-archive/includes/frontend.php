@@ -121,7 +121,7 @@ function pa_gallery_title() {
 function pa_gallery_subtitle() {
 	$stored = get_option( 'pa_gallery_subtitle', null );
 	if ( null === $stored || false === $stored ) {
-		return 'برای دیدن عکس‌ها، پوشه‌ها را از سمت راست انتخاب کن.';
+		return 'سال را باز کن و پوشه را انتخاب کن تا عکس‌ها دیده شوند.';
 	}
 	return pa_clean_text( (string) $stored, 240 );
 }
@@ -147,41 +147,53 @@ function pa_gallery_html() {
 	?>
 	<div class="pa-app">
 		<header class="pa-header">
-			<div class="pa-wrap pa-head">
-				<div class="pa-logo" aria-hidden="true">▤</div>
-				<div>
-					<h1 id="pa-site-title"><?php echo esc_html( pa_gallery_title() ); ?></h1>
-					<p class="pa-sub" id="pa-site-subtitle"><?php echo esc_html( pa_gallery_subtitle() ); ?></p>
-				</div>
+			<div class="pa-wrap">
+				<p class="pa-kicker">بایگانی دیدارها</p>
+				<h1 id="pa-site-title"><?php echo esc_html( pa_gallery_title() ); ?></h1>
+				<p class="pa-sub" id="pa-site-subtitle"><?php echo esc_html( pa_gallery_subtitle() ); ?></p>
 			</div>
 		</header>
 		<main class="pa-wrap">
-			<div class="pa-layout">
-				<aside class="pa-panel">
-					<h2>دسته‌بندی‌ها و پوشه‌ها</h2>
-					<nav class="pa-tree" id="pa-tree"></nav>
+			<div class="pa-stage">
+				<aside class="pa-index">
+					<div class="pa-index-head">
+						<h2>پوشه‌ها</h2>
+						<input id="pa-search" type="search" placeholder="جست‌وجوی پوشه یا عکس" autocomplete="off">
+					</div>
+					<nav class="pa-tree" id="pa-tree" aria-label="پوشه‌ها"></nav>
 				</aside>
-				<section class="pa-content">
-					<div class="pa-content-head">
-						<h2 id="pa-current-title">همه تصاویر</h2>
-						<p id="pa-current-description"></p>
+				<section class="pa-room" id="pa-room">
+					<div class="pa-welcome" id="pa-welcome">
+						<p class="pa-welcome-kicker">ورود به آرشیو</p>
+						<h2>اول پوشه را باز کن</h2>
+						<p>در این صفحه عکس‌ها یکجا نشان داده نمی‌شوند. سال یا پوشه را از فهرست باز کن، بعد زیرپوشه را انتخاب کن تا عکس‌های همان بخش بیاید.</p>
 					</div>
-					<div class="pa-tools">
-						<input id="pa-search" type="search" placeholder="جست‌وجو در عنوان عکس یا پوشه…">
+					<div class="pa-album" id="pa-album" hidden>
+						<button class="pa-back" id="pa-back" type="button">بازگشت به پوشه‌ها</button>
+						<p class="pa-crumb" id="pa-crumb"></p>
+						<div class="pa-album-head">
+							<h2 id="pa-current-title"></h2>
+							<p id="pa-current-description"></p>
+						</div>
+						<div class="pa-grid" id="pa-gallery"></div>
+						<p class="pa-empty" id="pa-empty" hidden>در این پوشه هنوز عکسی ثبت نشده است.</p>
 					</div>
-					<div class="pa-grid" id="pa-gallery"></div>
-					<p class="pa-empty" id="pa-empty" hidden>در این پوشه هنوز عکسی ثبت نشده است.</p>
 				</section>
 			</div>
 		</main>
-		<dialog id="pa-viewer">
-			<img id="pa-large" alt="">
-			<div class="pa-modal-bar">
+		<dialog id="pa-viewer" aria-label="نمایش عکس">
+			<div class="pa-viewer-bar">
+				<p id="pa-count"></p>
+				<button id="pa-close" class="pa-text-btn" type="button">بستن</button>
+			</div>
+			<div class="pa-viewer-stage">
+				<button id="pa-prev" class="pa-side pa-side-prev" type="button">قبلی</button>
+				<img id="pa-large" alt="">
+				<button id="pa-next" class="pa-side pa-side-next" type="button">بعدی</button>
+			</div>
+			<div class="pa-viewer-foot">
 				<strong id="pa-large-title"></strong>
-				<div class="pa-modal-actions">
-					<a id="pa-modal-download" class="pa-btn pa-download" href="#" download>دانلود</a>
-					<button id="pa-close" class="pa-close" type="button">بستن ✕</button>
-				</div>
+				<a id="pa-modal-download" href="#">دانلود</a>
 			</div>
 		</dialog>
 	</div>
