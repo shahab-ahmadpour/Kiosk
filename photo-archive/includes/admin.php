@@ -260,19 +260,6 @@ function pa_action_upload( $folder_id ) {
 }
 
 /**
- * Keep only a small preview size so one photo finishes before the host cuts the connection.
- *
- * @param array<string,array<string,mixed>> $sizes Registered sizes.
- * @return array<string,array<string,mixed>>
- */
-function pa_fast_image_sizes( $sizes ) {
-	if ( isset( $sizes['medium'] ) ) {
-		return array( 'medium' => $sizes['medium'] );
-	}
-	return array();
-}
-
-/**
  * Store one uploaded image in a folder.
  *
  * @param array<string,mixed> $file      One entry from $_FILES.
@@ -300,11 +287,11 @@ function pa_upload_single_file( $file, $folder_id ) {
 		return new WP_Error( 'type', 'Use a JPG, PNG, WEBP, or GIF file.' );
 	}
 
-	add_filter( 'intermediate_image_sizes_advanced', 'pa_fast_image_sizes', 99 );
+	add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 99 );
 	add_filter( 'big_image_size_threshold', '__return_false', 99 );
 	$_FILES['pa_single'] = $file;
 	$attachment_id       = media_handle_upload( 'pa_single', 0 );
-	remove_filter( 'intermediate_image_sizes_advanced', 'pa_fast_image_sizes', 99 );
+	remove_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 99 );
 	remove_filter( 'big_image_size_threshold', '__return_false', 99 );
 
 	if ( is_wp_error( $attachment_id ) ) {

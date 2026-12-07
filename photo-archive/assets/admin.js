@@ -1,6 +1,6 @@
 (function () {
 	var form = document.getElementById("pa-upload-form");
-	if (!form || !window.PA_UPLOAD) {
+	if (!form || !window.PA_UPLOAD || !window.FormData || !window.XMLHttpRequest) {
 		return;
 	}
 
@@ -18,13 +18,76 @@
 		event.returnValue = "";
 	});
 
+	function sendOne(file, folderId, onProgress) {
+		return new Promise(function (resolve) {
+			var xhr = new XMLHttpRequest();
+			var body = new FormData();
+			var timer = null;
+			var settled = false;
+
+			function done(success) {
+				if (settled) {
+					return;
+				}
+				settled = true;
+				window.clearTimeout(timer);
+				resolve(success);
+			}
+
+			function arm(ms) {
+				window.clearTimeout(timer);
+				timer = window.setTimeout(function () {
+					xhr.abort();
+				}, ms);
+			}
+
+			body.append("action", "pa_upload_one");
+			body.append("_ajax_nonce", PA_UPLOAD.nonce);
+			body.append("folder_id", folderId);
+			body.append("photo", file, file.name);
+
+			xhr.open("POST", PA_UPLOAD.ajaxUrl);
+			xhr.withCredentials = true;
+			if (xhr.upload) {
+				xhr.upload.addEventListener("progress", function (event) {
+					if (!event.lengthComputable) {
+						return;
+					}
+					var pct = Math.round((event.loaded / event.total) * 100);
+					onProgress(pct);
+					if (pct < 100) {
+						arm(180000);
+					}
+				});
+				xhr.upload.addEventListener("load", function () {
+					onProgress(100);
+					arm(20000);
+				});
+			}
+			xhr.addEventListener("load", function () {
+				var result = {};
+				try {
+					result = JSON.parse(xhr.responseText);
+				} catch (error) {
+					result = {};
+				}
+				done(!!(result && result.success));
+			});
+			xhr.addEventListener("error", function () {
+				done(false);
+			});
+			xhr.addEventListener("abort", function () {
+				done(false);
+			});
+			arm(180000);
+			xhr.send(body);
+		});
+	}
+
 	form.addEventListener("submit", function (event) {
-		if (!window.fetch || !window.FormData) {
-			return;
-		}
 		event.preventDefault();
 		var files = input && input.files ? Array.prototype.slice.call(input.files) : [];
-		if (!files.length) {
+		if (!files.length || uploading) {
 			return;
 		}
 
@@ -36,6 +99,7 @@
 		var ok = 0;
 		var failed = 0;
 		var index = 0;
+		var folderId = folderInput ? folderInput.value : "0";
 
 		var finish = function () {
 			uploading = false;
@@ -58,7 +122,8 @@
 				return;
 			}
 			var file = files[index];
-			status.textContent = "Uploading " + (index + 1) + " of " + files.length + " — " + file.name;
+			var position = index + 1;
+			status.textContent = "Uploading " + position + " of " + files.length + " — " + file.name;
 
 			var maxBytes = parseInt(PA_UPLOAD.maxBytes, 10) || 0;
 			if (maxBytes > 0 && file.size > maxBytes) {
@@ -68,29 +133,18 @@
 				return;
 			}
 
-			var body = new FormData();
-			body.append("action", "pa_upload_one");
-			body.append("_ajax_nonce", PA_UPLOAD.nonce);
-			body.append("folder_id", folderInput ? folderInput.value : "0");
-			body.append("photo", file, file.name);
-
-			window.fetch(PA_UPLOAD.ajaxUrl, {
-				method: "POST",
-				body: body,
-				credentials: "same-origin"
-			}).then(function (response) {
-				return response.json().catch(function () {
-					return { success: false };
-				});
-			}).then(function (result) {
-				if (result && result.success) {
+			sendOne(file, folderId, function (pct) {
+				if (pct >= 100) {
+					status.textContent = "Saving " + position + " of " + files.length + " — " + file.name;
+					return;
+				}
+				status.textContent = "Uploading " + position + " of " + files.length + " — " + pct + "% — " + file.name;
+			}).then(function (success) {
+				if (success) {
 					ok += 1;
 				} else {
 					failed += 1;
 				}
-			}).catch(function () {
-				failed += 1;
-			}).then(function () {
 				index += 1;
 				next();
 			});
