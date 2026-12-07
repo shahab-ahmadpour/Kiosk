@@ -146,41 +146,19 @@ function pa_gallery_html() {
 	ob_start();
 	?>
 	<div class="pa-app">
-		<header class="pa-header">
-			<div class="pa-wrap">
-				<p class="pa-kicker">بایگانی دیدارها</p>
-				<h1 id="pa-site-title"><?php echo esc_html( pa_gallery_title() ); ?></h1>
-				<p class="pa-sub" id="pa-site-subtitle"><?php echo esc_html( pa_gallery_subtitle() ); ?></p>
-			</div>
+		<header class="pa-bar">
+			<h1 id="pa-site-title"><?php echo esc_html( pa_gallery_title() ); ?></h1>
+			<input id="pa-search" type="search" placeholder="جست‌وجو" autocomplete="off" aria-label="جست‌وجو">
 		</header>
-		<main class="pa-wrap">
-			<div class="pa-stage">
-				<aside class="pa-index">
-					<div class="pa-index-head">
-						<h2>پوشه‌ها</h2>
-						<input id="pa-search" type="search" placeholder="جست‌وجوی پوشه یا عکس" autocomplete="off">
-					</div>
-					<nav class="pa-tree" id="pa-tree" aria-label="پوشه‌ها"></nav>
-				</aside>
-				<section class="pa-room" id="pa-room">
-					<div class="pa-welcome" id="pa-welcome">
-						<p class="pa-welcome-kicker">ورود به آرشیو</p>
-						<h2>اول پوشه را باز کن</h2>
-						<p>در این صفحه عکس‌ها یکجا نشان داده نمی‌شوند. سال یا پوشه را از فهرست باز کن، بعد زیرپوشه را انتخاب کن تا عکس‌های همان بخش بیاید.</p>
-					</div>
-					<div class="pa-album" id="pa-album" hidden>
-						<button class="pa-back" id="pa-back" type="button">بازگشت به پوشه‌ها</button>
-						<p class="pa-crumb" id="pa-crumb"></p>
-						<div class="pa-album-head">
-							<h2 id="pa-current-title"></h2>
-							<p id="pa-current-description"></p>
-						</div>
-						<div class="pa-grid" id="pa-gallery"></div>
-						<p class="pa-empty" id="pa-empty" hidden>در این پوشه هنوز عکسی ثبت نشده است.</p>
-					</div>
-				</section>
+		<nav class="pa-tree" id="pa-tree" aria-label="پوشه‌ها"></nav>
+		<section class="pa-album" id="pa-album" hidden>
+			<div class="pa-album-bar">
+				<button class="pa-back" id="pa-back" type="button" aria-label="بازگشت">بازگشت</button>
+				<h2 id="pa-current-title"></h2>
 			</div>
-		</main>
+			<div class="pa-grid" id="pa-gallery"></div>
+			<p class="pa-empty" id="pa-empty" hidden></p>
+		</section>
 		<dialog id="pa-viewer" aria-label="نمایش عکس">
 			<div class="pa-viewer-bar">
 				<p id="pa-count"></p>

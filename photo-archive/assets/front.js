@@ -14,13 +14,10 @@
 	var folders = cfg.folders || [];
 	var tree = document.getElementById("pa-tree");
 	var search = document.getElementById("pa-search");
-	var welcome = document.getElementById("pa-welcome");
 	var album = document.getElementById("pa-album");
 	var gallery = document.getElementById("pa-gallery");
 	var empty = document.getElementById("pa-empty");
 	var currentTitle = document.getElementById("pa-current-title");
-	var currentDescription = document.getElementById("pa-current-description");
-	var crumb = document.getElementById("pa-crumb");
 	var viewer = document.getElementById("pa-viewer");
 	var large = document.getElementById("pa-large");
 	var largeTitle = document.getElementById("pa-large-title");
@@ -37,14 +34,6 @@
 		return String(value).replace(/\d/g, function (digit) {
 			return "۰۱۲۳۴۵۶۷۸۹"[digit];
 		});
-	}
-
-	function totalPhotos(folder) {
-		var count = (folder.photos || []).length;
-		(folder.children || []).forEach(function (child) {
-			count += totalPhotos(child);
-		});
-		return count;
 	}
 
 	function findPath(nodes, id, trail) {
@@ -86,19 +75,6 @@
 		});
 	}
 
-	function metaText(folder) {
-		var children = (folder.children || []).length;
-		var photos = totalPhotos(folder);
-		var parts = [];
-		if (children) {
-			parts.push(faNum(children) + " پوشه");
-		}
-		if (photos) {
-			parts.push(faNum(photos) + " عکس");
-		}
-		return parts.join("، ");
-	}
-
 	function openFolder(folder) {
 		var path = findPath(folders, folder.id, []) || [];
 		path.forEach(function (node) {
@@ -112,10 +88,7 @@
 			window.history.replaceState(null, "", "#folder=" + folder.id);
 		}
 		render();
-		var room = document.getElementById("pa-room");
-		if (room && window.matchMedia("(max-width: 860px)").matches) {
-			room.scrollIntoView({ behavior: "smooth", block: "start" });
-		}
+		window.scrollTo(0, 0);
 	}
 
 	function folderNode(folder, depth) {
@@ -147,12 +120,8 @@
 		var name = document.createElement("span");
 		name.className = "pa-name";
 		name.textContent = folder.name || "بدون نام";
-		var meta = document.createElement("span");
-		meta.className = "pa-meta";
-		meta.textContent = metaText(folder);
-		main.appendChild(caret);
 		main.appendChild(name);
-		main.appendChild(meta);
+		main.appendChild(caret);
 		main.addEventListener("click", function () {
 			if (children.length) {
 				expanded[folder.id] = !expanded[folder.id];
@@ -214,14 +183,8 @@
 
 	function renderPhotos(folder) {
 		var photos = visiblePhotos(folder);
-		var path = findPath(folders, folder.id, []) || [folder];
-		welcome.hidden = true;
 		album.hidden = false;
 		currentTitle.textContent = folder.name || "";
-		currentDescription.textContent = faNum(photos.length) + " عکس در این پوشه";
-		crumb.textContent = path.map(function (node) {
-			return node.name;
-		}).join("  /  ");
 		var shown = photos.filter(function (photo) {
 			return safeUrl(photo.imageUrl);
 		});
@@ -233,7 +196,7 @@
 			button.type = "button";
 			button.className = "pa-shot";
 			var image = document.createElement("img");
-			image.alt = photo.title || "عکس";
+			image.alt = photo.title || "";
 			image.loading = "lazy";
 			image.src = thumb || src;
 			image.addEventListener("error", function () {
@@ -242,18 +205,13 @@
 					image.src = src;
 				}
 			});
-			var caption = document.createElement("span");
-			caption.textContent = photo.title || "";
 			button.appendChild(image);
-			if (photo.title) {
-				button.appendChild(caption);
-			}
 			button.addEventListener("click", function () {
 				openViewer(shown, index);
 			});
 			gallery.appendChild(button);
 		});
-		empty.hidden = gallery.children.length > 0;
+		empty.hidden = true;
 	}
 
 	function render() {
@@ -264,16 +222,8 @@
 				tree.appendChild(node);
 			}
 		});
-		if (!tree.children.length) {
-			var note = document.createElement("p");
-			note.className = "pa-empty";
-			note.textContent = folders.length ? "پوشه‌ای با این نام پیدا نشد." : "هنوز پوشه‌ای ساخته نشده است.";
-			tree.appendChild(note);
-		}
-
 		var folder = selectedFolder();
 		if (!folder) {
-			welcome.hidden = false;
 			album.hidden = true;
 			document.body.classList.remove("is-inside");
 			return;
@@ -321,6 +271,9 @@
 
 	document.getElementById("pa-back").addEventListener("click", function () {
 		selectedId = "";
+		if (window.history && window.history.replaceState) {
+			window.history.replaceState(null, "", window.location.pathname + window.location.search);
+		}
 		render();
 	});
 	document.getElementById("pa-close").addEventListener("click", function () {
