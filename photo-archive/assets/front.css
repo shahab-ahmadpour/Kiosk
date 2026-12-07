@@ -1,0 +1,312 @@
+:root {
+	--pa-navy: #14213d;
+	--pa-blue: #3157d5;
+	--pa-bg: #f4f6fb;
+	--pa-line: #e1e6f0;
+	--pa-muted: #6b7280;
+}
+
+body.pa-standalone,
+body.pa-standalone * {
+	box-sizing: border-box;
+}
+
+body.pa-standalone {
+	margin: 0;
+	background: var(--pa-bg);
+	color: #182235;
+	font-family: Tahoma, Arial, sans-serif;
+}
+
+#wpadminbar {
+	direction: ltr;
+}
+
+.pa-header {
+	background: linear-gradient(120deg, #101827, #263f78);
+	color: #fff;
+	padding: 30px 18px;
+}
+
+.pa-wrap {
+	max-width: 1180px;
+	margin: auto;
+	padding: 0 18px;
+}
+
+.pa-head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.pa-logo {
+	width: 48px;
+	height: 48px;
+	border-radius: 15px;
+	background: #ffffff20;
+	display: grid;
+	place-items: center;
+	font-size: 25px;
+}
+
+.pa-header h1 {
+	font-size: clamp(23px, 4vw, 32px);
+	margin: 0 0 8px;
+	color: #fff;
+}
+
+.pa-sub {
+	margin: 0;
+	color: #dbe5ff;
+	font-size: 13px;
+	line-height: 1.8;
+}
+
+.pa-app main {
+	padding: 22px 0 50px;
+}
+
+.pa-layout {
+	display: grid;
+	grid-template-columns: 260px minmax(0, 1fr);
+	gap: 18px;
+}
+
+.pa-panel,
+.pa-content {
+	background: #fff;
+	border: 1px solid var(--pa-line);
+	border-radius: 16px;
+	overflow: hidden;
+}
+
+.pa-panel h2 {
+	font-size: 15px;
+	margin: 0;
+	padding: 16px;
+	border-bottom: 1px solid var(--pa-line);
+}
+
+.pa-tree {
+	padding: 9px;
+}
+
+.pa-tree button {
+	width: 100%;
+	text-align: right;
+	background: transparent;
+	border: 0;
+	border-radius: 9px;
+	padding: 11px 10px;
+	font: inherit;
+	color: #25324a;
+	cursor: pointer;
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.pa-tree button:hover {
+	background: #f2f5fc;
+}
+
+.pa-tree button.is-active {
+	background: #eaf0ff;
+	color: #2349bf;
+	font-weight: bold;
+}
+
+.pa-tree .pa-icon {
+	width: 19px;
+	flex-shrink: 0;
+}
+
+.pa-tree .pa-num {
+	margin-right: auto;
+	color: #8b95a7;
+	font-size: 11px;
+}
+
+.pa-content-head {
+	padding: 17px;
+	border-bottom: 1px solid var(--pa-line);
+}
+
+.pa-content-head h2 {
+	font-size: 18px;
+	margin: 0 0 6px;
+}
+
+.pa-content-head p {
+	font-size: 12px;
+	color: var(--pa-muted);
+	margin: 0;
+}
+
+.pa-tools {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	padding: 14px 16px 0;
+}
+
+.pa-tools input {
+	font: inherit;
+	padding: 11px 12px;
+	border: 1px solid var(--pa-line);
+	border-radius: 10px;
+	min-width: 180px;
+	flex: 1;
+}
+
+.pa-grid {
+	padding: 16px;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	gap: 14px;
+}
+
+.pa-card {
+	border: 1px solid var(--pa-line);
+	border-radius: 13px;
+	overflow: hidden;
+	background: #fff;
+}
+
+.pa-thumb {
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	display: block;
+	background: #eef1f7;
+	cursor: pointer;
+}
+
+.pa-info {
+	padding: 11px;
+}
+
+.pa-title {
+	font-size: 13px;
+	font-weight: bold;
+	margin: 0 0 6px;
+}
+
+.pa-meta {
+	font-size: 11px;
+	color: var(--pa-muted);
+	margin-bottom: 10px;
+}
+
+.pa-actions {
+	display: flex;
+	gap: 7px;
+}
+
+.pa-btn {
+	flex: 1;
+	text-decoration: none;
+	text-align: center;
+	border: 0;
+	border-radius: 8px;
+	padding: 9px 7px;
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.pa-view {
+	background: #edf1fa;
+	color: #25324a;
+}
+
+.pa-download {
+	background: var(--pa-blue);
+	color: #fff;
+}
+
+.pa-empty {
+	padding: 28px;
+	text-align: center;
+	color: var(--pa-muted);
+	font-size: 13px;
+	line-height: 2;
+}
+
+#pa-viewer {
+	border: 0;
+	border-radius: 15px;
+	padding: 12px;
+	max-width: 94vw;
+	background: #101827;
+	color: #fff;
+}
+
+#pa-viewer::backdrop {
+	background: #000b;
+}
+
+#pa-viewer img {
+	max-width: 88vw;
+	max-height: 75vh;
+	display: block;
+	margin: auto;
+	object-fit: contain;
+}
+
+.pa-modal-bar {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	justify-content: space-between;
+	padding-top: 12px;
+}
+
+.pa-modal-actions {
+	display: flex;
+	gap: 8px;
+}
+
+.pa-close {
+	background: #ffffff20;
+	color: #fff;
+	border: 0;
+	padding: 9px 12px;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+@media (max-width: 760px) {
+	.pa-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.pa-tree {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	.pa-tree button {
+		width: auto;
+	}
+
+	.pa-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 9px;
+		padding: 10px;
+	}
+
+	.pa-info {
+		padding: 9px;
+	}
+
+	.pa-actions {
+		flex-direction: column;
+	}
+
+	.pa-wrap {
+		padding: 0 12px;
+	}
+}
