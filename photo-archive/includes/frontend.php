@@ -131,9 +131,7 @@ function pa_gallery_subtitle() {
  */
 function pa_gallery_html() {
 	$data = array(
-		'title'    => pa_gallery_title(),
-		'subtitle' => pa_gallery_subtitle(),
-		'folders'  => pa_folder_tree(),
+		'folders' => pa_folder_tree(),
 	);
 	$json = wp_json_encode(
 		$data,
@@ -145,35 +143,68 @@ function pa_gallery_html() {
 
 	ob_start();
 	?>
-	<div class="pa-app">
-		<header class="pa-bar">
-			<h1 id="pa-site-title"><?php echo esc_html( pa_gallery_title() ); ?></h1>
-			<input id="pa-search" type="search" placeholder="جست‌وجو" autocomplete="off" aria-label="جست‌وجو">
+	<div class="page-shell">
+		<header class="topbar">
+			<a class="brand" href="#archive" id="pa-brand" aria-label="Photo Archive">
+				<span class="brand-mark" aria-hidden="true">
+					<svg viewBox="0 0 32 32" role="img" aria-label="Camera">
+						<path d="M5.2 10.2h5l2-3h7.6l2 3h5A2.2 2.2 0 0 1 29 12.4v12.2a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 24.6V12.4a2.2 2.2 0 0 1 2.2-2.2Z" />
+						<circle cx="16" cy="18.2" r="5.2" />
+						<circle cx="24.2" cy="13.8" r="1.1" class="camera-flash" />
+					</svg>
+				</span>
+				<span class="brand-name">PHOTO ARCHIVE</span>
+			</a>
+			<div class="topbar-right">
+				<span class="archive-status"><i></i> DIGITAL COLLECTION</span>
+				<span class="topbar-divider"></span>
+				<span class="topbar-date" id="pa-date"></span>
+			</div>
 		</header>
-		<nav class="pa-tree" id="pa-tree" aria-label="پوشه‌ها"></nav>
-		<section class="pa-album" id="pa-album" hidden>
-			<div class="pa-album-bar">
-				<button class="pa-back" id="pa-back" type="button" aria-label="بازگشت">بازگشت</button>
-				<h2 id="pa-current-title"></h2>
-			</div>
-			<div class="pa-grid" id="pa-gallery"></div>
-			<p class="pa-empty" id="pa-empty" hidden></p>
-		</section>
-		<dialog id="pa-viewer" aria-label="نمایش عکس">
-			<div class="pa-viewer-bar">
-				<p id="pa-count"></p>
-				<button id="pa-close" class="pa-text-btn" type="button">بستن</button>
-			</div>
-			<div class="pa-viewer-stage">
-				<button id="pa-prev" class="pa-side pa-side-prev" type="button">قبلی</button>
-				<img id="pa-large" alt="">
-				<button id="pa-next" class="pa-side pa-side-next" type="button">بعدی</button>
-			</div>
-			<div class="pa-viewer-foot">
-				<strong id="pa-large-title"></strong>
-				<a id="pa-modal-download" href="#">دانلود</a>
-			</div>
-		</dialog>
+		<main>
+			<section class="intro" id="pa-intro">
+				<div>
+					<div class="eyebrow"><span></span> COLLECTIONS &amp; MOMENTS</div>
+					<h1>لحظه‌ها،<br><em>ماندگار</em> می‌مانند.</h1>
+				</div>
+				<div class="intro-aside">
+					<div class="aside-line"></div>
+					<span>مرور خاطرات و رویدادها</span>
+					<span class="aside-en">A VISUAL HISTORY</span>
+				</div>
+			</section>
+			<section class="folder-head hidden" id="pa-folder-head">
+				<nav class="breadcrumbs" id="pa-crumbs" aria-label="مسیر"></nav>
+				<h1 id="pa-folder-title"></h1>
+			</section>
+			<section class="toolbar">
+				<div class="toolbar-caption"><span id="pa-count">۰</span> <span id="pa-count-label">مجموعه</span></div>
+			</section>
+			<section class="folder-grid" id="pa-folders" aria-label="پوشه‌ها"></section>
+			<section class="photo-view hidden" id="pa-photos">
+				<div class="view-heading" id="pa-photo-heading">
+					<span class="photo-total" id="pa-photo-total"></span>
+				</div>
+				<div class="photo-grid" id="pa-photo-grid"></div>
+			</section>
+		</main>
+		<footer>
+			<span>PHOTO ARCHIVE</span>
+			<span>VISUAL COLLECTION</span>
+			<span id="pa-year">©</span>
+		</footer>
+	</div>
+	<div class="lightbox hidden" id="pa-lightbox">
+		<button class="lightbox-close" id="pa-close" type="button" aria-label="بستن">×</button>
+		<button class="lightbox-nav lightbox-prev" id="pa-prev" type="button" aria-label="تصویر قبلی">‹</button>
+		<div class="lightbox-content">
+			<img id="pa-large" alt="">
+			<span class="lightbox-caption" id="pa-caption"></span>
+		</div>
+		<button class="lightbox-nav lightbox-next" id="pa-next" type="button" aria-label="تصویر بعدی">›</button>
+		<a class="lightbox-download" id="pa-download" href="#">
+			<span aria-hidden="true">↓</span> دانلود تصویر
+		</a>
 	</div>
 	<script type="application/json" id="pa-data"><?php echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></script>
 	<noscript><p class="pa-empty">برای دیدن عکس‌ها جاوااسکریپت مرورگر باید روشن باشد.</p></noscript>
