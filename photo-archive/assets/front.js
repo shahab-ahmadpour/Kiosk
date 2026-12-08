@@ -127,11 +127,39 @@
 		return id ? base + "#folder=" + id : base;
 	}
 
+	var zoom = 1;
+	var panX = 0;
+	var panY = 0;
+
+	function applyZoom() {
+		large.style.transform = "translate(" + panX + "px," + panY + "px) scale(" + zoom + ")";
+	}
+
+	function resetZoom() {
+		zoom = 1;
+		panX = 0;
+		panY = 0;
+		applyZoom();
+	}
+
+	function clampPan() {
+		if (zoom <= 1) {
+			panX = 0;
+			panY = 0;
+			return;
+		}
+		var maxX = (large.offsetWidth * (zoom - 1)) / 2;
+		var maxY = (large.offsetHeight * (zoom - 1)) / 2;
+		panX = Math.max(-maxX, Math.min(maxX, panX));
+		panY = Math.max(-maxY, Math.min(maxY, panY));
+	}
+
 	function closeLightbox() {
 		lightbox.classList.add("hidden");
 		document.body.classList.remove("pa-lightbox-open");
 		large.removeAttribute("src");
 		caption.textContent = "";
+		resetZoom();
 	}
 
 	function showPhoto(index) {
@@ -154,6 +182,7 @@
 		var single = viewList.length < 2;
 		prevBtn.disabled = single;
 		nextBtn.disabled = single;
+		resetZoom();
 	}
 
 	function openLightbox(index) {
@@ -404,30 +433,114 @@
 		}
 	});
 
-	var touchX = null;
-	var touchY = null;
+	var gesture = null;
+	var startX = 0;
+	var startY = 0;
+	var startPanX = 0;
+	var startPanY = 0;
+	var startZoom = 1;
+	var startDist = 0;
+	var startMidX = 0;
+	var startMidY = 0;
+
+	function touchDistance(a, b) {
+		var dx = a.clientX - b.clientX;
+		var dy = a.clientY - b.clientY;
+		return Math.sqrt(dx * dx + dy * dy);
+	}
+
+	function onControls(target) {
+		return target.closest && target.closest(".lightbox-close, .lightbox-download, .lightbox-nav");
+	}
+
 	lightbox.addEventListener("touchstart", function (event) {
-		if (event.target.closest && event.target.closest(".lightbox-close, .lightbox-download")) {
-			touchX = null;
-			touchY = null;
+		if (onControls(event.target)) {
+			gesture = null;
 			return;
 		}
-		touchX = event.changedTouches[0].clientX;
-		touchY = event.changedTouches[0].clientY;
-	}, { passive: true });
+		if (event.touches.length === 2) {
+			gesture = "pinch";
+			startDist = touchDistance(event.touches[0], event.touches[1]);
+			startZoom = zoom;
+			startPanX = panX;
+			startPanY = panY;
+			startMidX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+			startMidY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+			event.preventDefault();
+			return;
+		}
+		if (event.touches.length === 1) {
+			startX = event.touches[0].clientX;
+			startY = event.touches[0].clientY;
+			startPanX = panX;
+			startPanY = panY;
+			gesture = zoom > 1.01 ? "pan" : "swipe";
+		}
+	}, { passive: false });
+
+	lightbox.addEventListener("touchmove", function (event) {
+		if (gesture === "pinch" && event.touches.length === 2 && startDist) {
+			event.preventDefault();
+			var dist = touchDistance(event.touches[0], event.touches[1]);
+			var next = startZoom * (dist / startDist);
+			zoom = Math.max(1, Math.min(4, next));
+			var midX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+			var midY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+			panX = startPanX + (midX - startMidX);
+			panY = startPanY + (midY - startMidY);
+			clampPan();
+			applyZoom();
+			return;
+		}
+		if (gesture === "pan" && event.touches.length === 1) {
+			event.preventDefault();
+			panX = startPanX + (event.touches[0].clientX - startX);
+			panY = startPanY + (event.touches[0].clientY - startY);
+			clampPan();
+			applyZoom();
+		}
+	}, { passive: false });
+
 	lightbox.addEventListener("touchend", function (event) {
-		if (touchX === null) {
+		if (gesture === "pinch") {
+			if (zoom < 1.05) {
+				resetZoom();
+			}
+			if (event.touches.length === 1 && zoom > 1) {
+				gesture = "pan";
+				startX = event.touches[0].clientX;
+				startY = event.touches[0].clientY;
+				startPanX = panX;
+				startPanY = panY;
+				return;
+			}
+			if (!event.touches.length) {
+				gesture = null;
+			}
 			return;
 		}
-		var dx = event.changedTouches[0].clientX - touchX;
-		var dy = event.changedTouches[0].clientY - touchY;
-		touchX = null;
-		touchY = null;
-		if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) || viewList.length < 2) {
+		if (gesture === "pan") {
+			if (!event.touches.length) {
+				gesture = null;
+			}
+			return;
+		}
+		if (gesture !== "swipe" || !event.changedTouches.length) {
+			gesture = null;
+			return;
+		}
+		var dx = event.changedTouches[0].clientX - startX;
+		var dy = event.changedTouches[0].clientY - startY;
+		gesture = null;
+		if (zoom > 1.01 || Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) || viewList.length < 2) {
 			return;
 		}
 		showPhoto(dx < 0 ? viewIndex + 1 : viewIndex - 1);
-	}, { passive: true });
+	});
+
+	lightbox.addEventListener("touchcancel", function () {
+		gesture = null;
+	});
 
 	window.addEventListener("popstate", function () {
 		closeLightbox();
