@@ -51,6 +51,22 @@
 		return /^1[34]\d{2}$/.test(latinDigits(name).trim());
 	}
 
+	function sortFolders(list) {
+		return list.slice().sort(function (a, b) {
+			var left = latinDigits(a.name || "").trim();
+			var right = latinDigits(b.name || "").trim();
+			var yearLeft = isYearName(a.name);
+			var yearRight = isYearName(b.name);
+			if (yearLeft && yearRight) {
+				return Number(right) - Number(left);
+			}
+			if (yearLeft !== yearRight) {
+				return yearLeft ? -1 : 1;
+			}
+			return right.localeCompare(left, "fa");
+		});
+	}
+
 	function safeUrl(value) {
 		try {
 			var url = new URL(value, window.location.href);
@@ -178,7 +194,7 @@
 
 	function renderCards(nodes) {
 		folderGrid.replaceChildren();
-		nodes.forEach(function (folder, index) {
+		sortFolders(nodes).forEach(function (folder, index) {
 			var button = document.createElement("button");
 			button.type = "button";
 			button.className = "folder-card" + (isYearName(folder.name) ? "" : " category-card");
