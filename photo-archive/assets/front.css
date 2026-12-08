@@ -103,33 +103,13 @@ body.pa-standalone.admin-bar {
 .topbar-right {
 	display: flex;
 	align-items: center;
-	gap: 18px;
+	min-width: 0;
 	color: #727a73;
 	font-size: 11px;
 }
 
-.archive-status {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.archive-status i {
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-	background: #7d9d83;
-	display: inline-block;
-}
-
-.topbar-divider {
-	height: 16px;
-	width: 1px;
-	background: #d9ded8;
-}
-
 .topbar-date {
-	font-size: 11px;
+	font-size: 12px;
 	color: #737d74;
 	white-space: nowrap;
 }
@@ -516,6 +496,8 @@ footer {
 	max-width: min(76vw, 1100px);
 	max-height: 76vh;
 	object-fit: contain;
+	-webkit-user-drag: none;
+	user-select: none;
 }
 
 .lightbox-caption {
@@ -635,21 +617,29 @@ body.pa-standalone.pa-lightbox-open {
 	}
 
 	.topbar {
-		height: 72px;
+		height: auto;
+		min-height: 64px;
+		padding: 12px 0;
+		gap: 12px;
 	}
 
-	.topbar-right {
-		gap: 9px;
+	.brand-mark {
+		width: 34px;
+		height: 34px;
+		border-radius: 10px;
+	}
+
+	.brand-mark svg {
+		width: 20px;
+		height: 20px;
 	}
 
 	.topbar-date {
-		font-size: 9px;
-		max-width: 145px;
+		font-size: 12px;
+		line-height: 1.45;
+		max-width: 42vw;
+		white-space: normal;
 		text-align: left;
-	}
-
-	.archive-status {
-		font-size: 9px;
 	}
 
 	.intro {
@@ -703,7 +693,8 @@ body.pa-standalone.pa-lightbox-open {
 	}
 
 	.brand-name {
-		font-size: 10px;
+		font-size: 11px;
+		letter-spacing: 1px;
 	}
 
 	footer {
@@ -711,24 +702,45 @@ body.pa-standalone.pa-lightbox-open {
 	}
 
 	.lightbox {
-		grid-template-columns: 38px minmax(0, 1fr) 38px;
-		gap: 10px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		padding: 64px 0 20px;
+		gap: 14px;
+		background: #0c0d0c;
+		touch-action: none;
 	}
 
 	.lightbox-nav {
-		width: 36px;
-		height: 36px;
-		font-size: 25px;
+		display: none;
+	}
+
+	.lightbox-content {
+		flex: 1;
+		width: 100%;
+		max-width: 100%;
+		min-height: 0;
+		justify-content: center;
 	}
 
 	.lightbox-content img {
-		max-width: 72vw;
-		max-height: 70vh;
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: calc(100dvh - 120px);
+	}
+
+	.lightbox-close {
+		top: 14px;
+		left: 14px;
+		width: 44px;
+		height: 44px;
 	}
 
 	.lightbox-download {
-		font-size: 10px;
-		padding: 8px 13px;
+		font-size: 12px;
+		padding: 10px 16px;
 	}
 }
 

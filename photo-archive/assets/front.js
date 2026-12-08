@@ -405,19 +405,28 @@
 	});
 
 	var touchX = null;
+	var touchY = null;
 	lightbox.addEventListener("touchstart", function (event) {
+		if (event.target.closest && event.target.closest(".lightbox-close, .lightbox-download")) {
+			touchX = null;
+			touchY = null;
+			return;
+		}
 		touchX = event.changedTouches[0].clientX;
+		touchY = event.changedTouches[0].clientY;
 	}, { passive: true });
 	lightbox.addEventListener("touchend", function (event) {
 		if (touchX === null) {
 			return;
 		}
-		var diff = event.changedTouches[0].clientX - touchX;
+		var dx = event.changedTouches[0].clientX - touchX;
+		var dy = event.changedTouches[0].clientY - touchY;
 		touchX = null;
-		if (Math.abs(diff) < 48 || viewList.length < 2) {
+		touchY = null;
+		if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) || viewList.length < 2) {
 			return;
 		}
-		showPhoto(diff < 0 ? viewIndex + 1 : viewIndex - 1);
+		showPhoto(dx < 0 ? viewIndex + 1 : viewIndex - 1);
 	}, { passive: true });
 
 	window.addEventListener("popstate", function () {

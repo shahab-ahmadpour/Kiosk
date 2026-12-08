@@ -156,8 +156,6 @@ function pa_gallery_html() {
 				<span class="brand-name">PHOTO ARCHIVE</span>
 			</a>
 			<div class="topbar-right">
-				<span class="archive-status"><i></i> DIGITAL COLLECTION</span>
-				<span class="topbar-divider"></span>
 				<span class="topbar-date" id="pa-date"></span>
 			</div>
 		</header>
