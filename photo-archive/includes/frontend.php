@@ -174,6 +174,10 @@ function pa_gallery_html() {
 				</div>
 			</section>
 			<section class="folder-head hidden" id="pa-folder-head">
+				<button class="back-btn" id="pa-back" type="button">
+					<span class="back-arrow" aria-hidden="true">→</span>
+					بازگشت
+				</button>
 				<nav class="breadcrumbs" id="pa-crumbs" aria-label="مسیر"></nav>
 				<h1 id="pa-folder-title"></h1>
 			</section>

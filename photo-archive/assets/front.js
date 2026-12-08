@@ -186,12 +186,19 @@
 			var cover = document.createElement("span");
 			cover.className = "folder-cover";
 			var photo = coverOf(folder);
-			var imageUrl = photo ? safeUrl(photo.thumbUrl || photo.imageUrl) : "";
+			var fullUrl = photo ? safeUrl(photo.imageUrl) : "";
+			var thumbUrl = photo ? safeUrl(photo.thumbUrl) : "";
+			var imageUrl = fullUrl || thumbUrl;
 			if (imageUrl) {
 				var image = document.createElement("img");
 				image.alt = "";
 				image.src = imageUrl;
 				image.addEventListener("error", function () {
+					if (image.dataset.fallback !== "1" && thumbUrl && image.src !== thumbUrl) {
+						image.dataset.fallback = "1";
+						image.src = thumbUrl;
+						return;
+					}
 					image.remove();
 				});
 				cover.appendChild(image);
@@ -326,6 +333,15 @@
 		window.scrollTo(0, 0);
 	}
 
+	function goBack() {
+		var path = currentId ? findPath(folders, currentId, []) : null;
+		if (!path || path.length < 2) {
+			goHome(true);
+			return;
+		}
+		openFolder(path[path.length - 2].id, true);
+	}
+
 	function goHome(push) {
 		closeLightbox();
 		if (!currentId) {
@@ -344,6 +360,7 @@
 		event.preventDefault();
 		goHome(true);
 	});
+	document.getElementById("pa-back").addEventListener("click", goBack);
 	document.getElementById("pa-close").addEventListener("click", closeLightbox);
 	prevBtn.addEventListener("click", function () {
 		showPhoto(viewIndex - 1);

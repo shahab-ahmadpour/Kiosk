@@ -202,6 +202,30 @@ body.pa-standalone.admin-bar {
 	margin: 12px 0 0;
 }
 
+.back-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #5f6b62;
+	font: inherit;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.back-arrow {
+	font-size: 20px;
+	line-height: 1;
+}
+
+.back-btn:hover,
+.back-btn:focus-visible {
+	color: #202421;
+}
+
 .breadcrumbs {
 	font-size: 11px;
 	color: #8c948d;
@@ -286,7 +310,6 @@ body.pa-standalone.admin-bar {
 	object-fit: cover;
 	display: block;
 	transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
-	filter: saturate(0.78);
 }
 
 .folder-card:hover .folder-cover img {
@@ -296,7 +319,7 @@ body.pa-standalone.admin-bar {
 .cover-shade {
 	position: absolute;
 	inset: 0;
-	background: linear-gradient(180deg, rgba(13, 20, 15, 0.05), rgba(13, 20, 15, 0.52));
+	background: linear-gradient(180deg, rgba(13, 20, 15, 0) 55%, rgba(13, 20, 15, 0.38) 100%);
 }
 
 .folder-year,
@@ -367,6 +390,7 @@ body.pa-standalone.admin-bar {
 }
 
 .folder-card:focus-visible,
+.back-btn:focus-visible,
 .photo-tile:focus-visible,
 .crumb-link:focus-visible,
 .brand:focus-visible,
